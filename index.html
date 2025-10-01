@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Force Olympiad Practice Quiz | แบบทดสอบโอลิมปิกเรื่องแรง</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Sarabun', sans-serif;
+            background-color: #f8f9fa;
+            color: #343a40;
+        }
+        .thai { font-family: 'Sarabun', 'Inter', sans-serif; }
+        .quiz-container { max-width: 900px; }
+        .question-card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #dee2e6;
+            transition: border-color 0.3s;
+        }
+        .question-card.correct { border-left: 6px solid #28a745; }
+        .question-card.incorrect { border-left: 6px solid #dc3545; }
+        .hint {
+            background-color: #e9ecef;
+            border-left: 4px solid #6c757d;
+            display: none;
+        }
+        .btn {
+            border-radius: 8px;
+            font-weight: 600;
+            padding: 10px 20px;
+            transition: all 0.2s ease-in-out;
+        }
+        .btn-primary { background-color: #007bff; color: white; }
+        .btn-primary:hover { background-color: #0056b3; }
+        .btn-secondary { background-color: #6c757d; color: white; }
+        .btn-secondary:hover { background-color: #5a6268; }
+        .btn-info { background-color: #17a2b8; color: white; }
+        .btn-info:hover { background-color: #117a8b; }
+        .nav-button.active { background-color: #007bff; color: white; }
+        .nav-button { background-color: #e9ecef; color: #495057; }
+        .feedback-icon {
+            font-size: 1.5rem;
+            font-weight: bold;
+            display: none;
+        }
+        .question-card.correct .feedback-icon.correct,
+        .question-card.incorrect .feedback-icon.incorrect { display: inline; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="quiz-container mx-auto">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-800" data-lang-en="Force Olympiad Practice Quiz" data-lang-th="แบบทดสอบโอลิมปิกเรื่องแรง">Force Olympiad Practice Quiz</h1>
+            <p class="text-md text-gray-600 mt-2" data-lang-en="Based on the 'What is Force?' Study Note" data-lang-th="จากบันทึกย่อ 'แรงคืออะไร?'">Based on the 'What is Force?' Study Note</p>
+            <div class="mt-4">
+                <button id="lang-toggle" class="btn btn-secondary">ไทย</button>
+            </div>
+        </header>
+
+        <nav class="flex justify-center gap-2 md:gap-4 mb-8 p-2 bg-gray-100 rounded-lg">
+            <button class="nav-button btn flex-1 active" data-section="section-a" data-lang-en="Section A" data-lang-th="ส่วน A">Section A</button>
+            <button class="nav-button btn flex-1" data-section="section-b" data-lang-en="Section B" data-lang-th="ส่วน B">Section B</button>
+            <button class="nav-button btn flex-1" data-section="section-c" data-lang-en="Section C" data-lang-th="ส่วน C">Section C</button>
+        </nav>
+
+        <main>
+            <section id="section-a" class="space-y-6"></section>
+            <section id="section-b" class="space-y-6 hidden"></section>
+            <section id="section-c" class="space-y-6 hidden"></section>
+        </main>
+
+        <footer class="mt-12 text-center">
+            <button id="check-answers" class="btn btn-primary text-lg px-8 py-3" data-lang-en="Check Answers" data-lang-th="ตรวจคำตอบ">Check Answers</button>
+            <button id="reset-quiz" class="btn btn-secondary text-lg px-8 py-3" data-lang-en="Reset Quiz" data-lang-th="เริ่มใหม่">Reset Quiz</button>
+            <div id="score-summary" class="mt-6 p-6 bg-white rounded-xl shadow-md text-xl font-bold hidden"></div>
+        </footer>
+    </div>
+
+<script>
+const quizData = {
+    "section-a": [
+        // Q1-5: Knowledge/fact checking
+        { type: 'mcq', en: { q: "A force is defined as a...", o: ["Push or Pull", "Fast movement", "Heavy object", "Change in color"], h: "It's the most basic definition from the study note." }, th: { q: "แรงถูกนิยามว่าคือ...", o: ["การผลักหรือการดึง", "การเคลื่อนที่เร็ว", "วัตถุหนัก", "การเปลี่ยนสี"], h: "เป็นคำนิยามพื้นฐานที่สุดจากบันทึกย่อ" }, a: 0 },
+        { type: 'mcq', en: { q: "Which of these is a non-contact force?", o: ["Muscular Force", "Friction", "Gravity", "Pushing a box"], h: "Which force can act on something without touching it?" }, th: { q: "ข้อใดคือแรงไม่สัมผัส?", o: ["แรงกล้ามเนื้อ", "แรงเสียดทาน", "แรงโน้มถ่วง", "การผลักกล่อง"], h: "แรงชนิดใดที่สามารถกระทำต่อวัตถุได้โดยไม่ต้องสัมผัส?" }, a: 2 },
+        { type: 'mcq', en: { q: "What does friction do to a moving object?", o: ["Speeds it up", "Makes it lighter", "Changes its color", "Slows it down"], h: "Think about rubbing your hands together. Do they move faster or slower?" }, th: { q: "แรงเสียดทานทำอะไรกับวัตถุที่กำลังเคลื่อนที่?", o: ["ทำให้เร็วขึ้น", "ทำให้เบาลง", "เปลี่ยนสี", "ทำให้ช้าลง"], h: "ลองนึกถึงการถูมือเข้าด้วยกัน มันเคลื่อนที่เร็วขึ้นหรือช้าลง?" }, a: 3 },
+        { type: 'mcq', en: { q: "When you lift your school bag, you are using...", o: ["Magnetic Force", "Muscular Force", "Gravity", "Electrostatic Force"], h: "Which force comes from your own body?" }, th: { q: "เมื่อคุณยกกระเป๋านักเรียน คุณกำลังใช้...", o: ["แรงแม่เหล็ก", "แรงกล้ามเนื้อ", "แรงโน้มถ่วง", "แรงไฟฟ้าสถิต"], h: "แรงชนิดใดที่มาจากร่างกายของคุณเอง?" }, a: 1 },
+        { type: 'mcq', en: { q: "Which force causes an apple to fall from a tree?", o: ["Friction", "Magnetic Force", "Gravity", "A push"], h: "What pulls everything towards the center of the Earth?" }, th: { q: "แรงอะไรที่ทำให้แอปเปิลตกลงมาจากต้นไม้?", o: ["แรงเสียดทาน", "แรงแม่เหล็ก", "แรงโน้มถ่วง", "การผลัก"], h: "อะไรที่ดึงทุกสิ่งเข้าสู่ใจกลางโลก?" }, a: 2 },
+        // Q6-10: True/False
+        { type: 'tf', en: { q: "Gravity is a type of contact force.", h: "Does the Earth have to touch the Moon to keep it in orbit?" }, th: { q: "แรงโน้มถ่วงเป็นแรงสัมผัสชนิดหนึ่ง", h: "โลกต้องสัมผัสกับดวงจันทร์หรือไม่เพื่อให้มันโคจรอยู่ได้?" }, a: 1 },
+        { type: 'tf', en: { q: "A 'pull' is a type of force.", h: "The definition of force is a push or a pull." }, th: { q: " 'การดึง' เป็นแรงชนิดหนึ่ง", h: "นิยามของแรงคือการผลักหรือการดึง" }, a: 0 },
+        { type: 'tf', en: { q: "Balanced forces will cause an object to start moving.", h: "What happens in a tug-of-war if both teams pull equally?" }, th: { q: "แรงสมดุลจะทำให้วัตถุเริ่มเคลื่อนที่", h: "จะเกิดอะไรขึ้นในเกมชักเย่อถ้าทั้งสองทีมดึงด้วยแรงเท่ากัน?" }, a: 1 },
+        { type: 'tf', en: { q: "Magnetic force can work from a distance without touching.", h: "Can a magnet pick up a paperclip before it touches it?" }, th: { q: "แรงแม่เหล็กสามารถทำงานได้จากระยะไกลโดยไม่ต้องสัมผัส", h: "แม่เหล็กสามารถดูดคลิปหนีบกระดาษได้ก่อนที่มันจะสัมผัสกันหรือไม่?" }, a: 0 },
+        { type: 'tf', en: { q: "Friction helps objects to speed up.", h: "Is it easier to run on ice or on grass? Which has more friction?" }, th: { q: "แรงเสียดทานช่วยให้วัตถุเคลื่อนที่เร็วขึ้น", h: "การวิ่งบนน้ำแข็งกับบนหญ้า อย่างไหนง่ายกว่ากัน? พื้นผิวใดมีแรงเสียดทานมากกว่า?" }, a: 1 },
+        // Q11-15: Matching
+        { type: 'match', en: { q: "Match the force to its category.", items: ["Friction", "Gravity", "Muscular Force", "Magnetic Force"], choices: ["Contact Force", "Non-Contact Force"], h: "Which ones need to touch? Which ones don't?" }, th: { q: "จับคู่แรงกับประเภทของมัน", items: ["แรงเสียดทาน", "แรงโน้มถ่วง", "แรงกล้ามเนื้อ", "แรงแม่เหล็ก"], choices: ["แรงสัมผัส", "แรงไม่สัมผัส"], h: "แรงชนิดใดต้องสัมผัส? ชนิดใดไม่ต้อง?" }, a: [0, 1, 0, 1] },
+        { type: 'match', en: { q: "Match the example to the force.", items: ["An apple falling", "A balloon sticking to hair", "Lifting a box", "Two magnets pushing apart"], choices: ["Muscular Force", "Gravity", "Magnetic Force", "Electrostatic Force"], h: "Think about what is causing the action in each example." }, th: { q: "จับคู่ตัวอย่างกับแรง", items: ["แอปเปิลตกลงมา", "ลูกโป่งติดผม", "การยกกล่อง", "แม่เหล็กสองอันผลักกัน"], choices: ["แรงกล้ามเนื้อ", "แรงโน้มถ่วง", "แรงแม่เหล็ก", "แรงไฟฟ้าสถิต"], h: "คิดว่าอะไรเป็นสาเหตุของการกระทำในแต่ละตัวอย่าง" }, a: [1, 3, 0, 2] },
+        { type: 'match', en: { q: "Match the outcome to the type of forces.", items: ["An object starts moving", "A book stays still on a table", "A moving ball changes direction", "A tug-of-war with no winner"], choices: ["Balanced Forces", "Unbalanced Forces"], h: "Remember: Unbalanced forces cause a CHANGE in motion." }, th: { q: "จับคู่ผลลัพธ์กับประเภทของแรง", items: ["วัตถุเริ่มเคลื่อนที่", "หนังสืออยู่นิ่งบนโต๊ะ", "ลูกบอลที่กำลังเคลื่อนที่เปลี่ยนทิศทาง", "เกมชักเย่อที่ไม่มีผู้ชนะ"], choices: ["แรงสมดุล", "แรงไม่สมดุล"], h: "จำไว้ว่า: แรงไม่สมดุลทำให้เกิดการเปลี่ยนแปลงในการเคลื่อนที่" }, a: [1, 0, 1, 0] },
+        { type: 'match', en: { q: "Match the description to the force.", items: ["Slows things down", "Pulls things to Earth", "Created by magnets", "Force from your body"], choices: ["Gravity", "Friction", "Muscular Force", "Magnetic Force"], h: "Connect each description to the correct scientific term." }, th: { q: "จับคู่คำอธิบายกับแรง", items: ["ทำให้สิ่งของช้าลง", "ดึงสิ่งของลงสู่พื้นโลก", "สร้างขึ้นโดยแม่เหล็ก", "แรงจากร่างกายของคุณ"], choices: ["แรงโน้มถ่วง", "แรงเสียดทาน", "แรงกล้ามเนื้อ", "แรงแม่เหล็ก"], h: "เชื่อมโยงแต่ละคำอธิบายกับคำศัพท์ทางวิทยาศาสตร์ที่ถูกต้อง" }, a: [1, 0, 3, 2] },
+        { type: 'match', en: { q: "Match the action to a type of force.", items: ["Pulling a wagon", "A paperclip moving to a magnet", "Pushing a door", "Sliding down a slide"], choices: ["Magnetic Force", "Pull", "Push", "Friction"], h: "Categorize each action based on the study note definitions." }, th: { q: "จับคู่การกระทำกับชนิดของแรง", items: ["การดึงรถลาก", "คลิปหนีบกระดาษเคลื่อนที่เข้าหาแม่เหล็ก", "การผลักประตู", "การลื่นลงจากสไลเดอร์"], choices: ["แรงแม่เหล็ก", "การดึง", "การผลัก", "แรงเสียดทาน"], h: "จัดหมวดหมู่แต่ละการกระทำตามคำนิยามในบันทึกย่อ" }, a: [1, 0, 2, 3] },
+        // Q16-20: Simple Math, analytical and contextual
+        { type: 'mcq', en: { q: "If you push a toy car on a carpet and then on a smooth wooden floor with the same force, where will it travel farther?", o: ["On the carpet", "On the wooden floor", "It will travel the same distance"], h: "Which surface has less friction to slow the car down?" }, th: { q: "ถ้าคุณผลักรถของเล่นบนพรมและบนพื้นไม้เรียบด้วยแรงเท่ากัน รถจะเคลื่อนที่ไปได้ไกลกว่าบนพื้นผิวใด?", o: ["บนพรม", "บนพื้นไม้", "จะเคลื่อนที่ได้ระยะทางเท่ากัน"], h: "พื้นผิวใดมีแรงเสียดทานน้อยกว่าที่จะทำให้รถช้าลง?" }, a: 1 },
+        { type: 'mcq', en: { q: "Two people are playing tug-of-war. Team A pulls with 10 units of force. Team B pulls with 8 units of force. What will happen?", o: ["The rope will not move", "The rope will move towards Team B", "The rope will move towards Team A"], h: "The forces are unbalanced. The rope moves in the direction of the stronger force." }, th: { q: "คนสองคนกำลังเล่นชักเย่อ ทีม A ดึงด้วยแรง 10 หน่วย ทีม B ดึงด้วยแรง 8 หน่วย จะเกิดอะไรขึ้น?", o: ["เชือกจะไม่เคลื่อนที่", "เชือกจะเคลื่อนที่ไปทางทีม B", "เชือกจะเคลื่อนที่ไปทางทีม A"], h: "แรงไม่สมดุล เชือกจะเคลื่อนที่ไปในทิศทางของแรงที่มากกว่า" }, a: 2 },
+        { type: 'mcq', en: { q: "A book is sitting still on a table. The forces are...", o: ["Unbalanced, so it will fall", "Balanced", "Only gravity is acting on it"], h: "If an object's motion is not changing, what does that say about the forces?" }, th: { q: "หนังสือวางนิ่งอยู่บนโต๊ะ แสดงว่าแรงนั้น...", o: ["ไม่สมดุล ดังนั้นมันจะตกลงมา", "สมดุล", "มีเพียงแรงโน้มถ่วงกระทำต่อมัน"], h: "ถ้าการเคลื่อนที่ของวัตถุไม่เปลี่ยนแปลง แสดงว่าแรงที่กระทำเป็นอย่างไร?" }, a: 1 },
+        { type: 'mcq', en: { q: "You bring a magnet's North pole near another magnet's North pole. What will you feel?", o: ["A pulling force", "A pushing force (repulsion)", "No force at all"], h: "The rule is: 'Likes repel, opposites attract'." }, th: { q: "คุณนำขั้วเหนือของแม่เหล็กเข้าใกล้ขั้วเหนือของแม่เหล็กอีกอัน คุณจะรู้สึกถึงอะไร?", o: ["แรงดึง", "แรงผลัก (การผลักกัน)", "ไม่รู้สึกถึงแรงใดๆ"], h: "กฎคือ: 'ขั้วเหมือนกันผลักกัน ขั้วต่างกันดูดกัน'" }, a: 1 },
+        { type: 'mcq', en: { q: "To make a heavy box move, the push force must be greater than the force of...", o: ["Gravity", "Magnetism", "Friction"], h: "What force resists the start of motion when you push something?" }, th: { q: "เพื่อให้กล่องหนักเคลื่อนที่ แรงผลักจะต้องมากกว่าแรง...", o: ["แรงโน้มถ่วง", "แรงแม่เหล็ก", "แรงเสียดทาน"], h: "แรงอะไรที่ต้านการเริ่มเคลื่อนที่เมื่อคุณผลักบางสิ่ง?" }, a: 2 }
+    ],
+    "section-b": [
+        { en: { q: "A 'push' or a 'pull' on an object is called a ___.", h: "It's the main topic of the study note." }, th: { q: " 'การผลัก' หรือ 'การดึง' วัตถุเรียกว่า ___", h: "เป็นหัวข้อหลักของบันทึกย่อ" }, a: ["force"] },
+        { en: { q: "What type of force requires objects to be touching?", h: "It's in the name: '___ Force'." }, th: { q: "แรงชนิดใดที่ต้องการให้วัตถุสัมผัสกัน?", h: "มันอยู่ในชื่อของมัน: 'แรง___'" }, a: ["contact", "contact force"] },
+        { en: { q: "The universal force that pulls any two objects with mass together is called ___.", h: "It's why we don't float into space." }, th: { q: "แรงสากลที่ดึงวัตถุสองชิ้นใดๆ ที่มีมวลเข้าหากันเรียกว่า ___", h: "เป็นเหตุผลที่เราไม่ลอยออกไปในอวกาศ" }, a: ["gravity"] },
+        { en: { q: "The force that opposes motion when two surfaces rub is ___.", h: "It can be high on rough surfaces and low on smooth surfaces." }, th: { q: "แรงที่ต้านการเคลื่อนที่เมื่อพื้นผิวสองอย่างเสียดสีกันคือ ___", h: "อาจมีค่าสูงบนพื้นผิวขรุขระและต่ำบนพื้นผิวเรียบ" }, a: ["friction"] },
+        { en: { q: "What is the name of the force created by magnets?", h: "The answer is in the question!" }, th: { q: "แรงที่สร้างขึ้นโดยแม่เหล็กมีชื่อว่าอะไร?", h: "คำตอบอยู่ในคำถาม!" }, a: ["magnetic", "magnetic force"] },
+        { en: { q: "Rubbing a balloon on your hair creates ___ force.", h: "It's caused by charged particles." }, th: { q: "การถูลูกโป่งกับเส้นผมสร้างแรง ___", h: "เกิดจากอนุภาคที่มีประจุไฟฟ้า" }, a: ["electrostatic"] },
+        { en: { q: "If forces are equal and opposite, they are called ___.", h: "These forces cause no change in motion." }, th: { q: "ถ้าแรงมีขนาดเท่ากันและทิศทางตรงกันข้าม จะเรียกว่าแรง ___", h: "แรงเหล่านี้ไม่ทำให้เกิดการเปลี่ยนแปลงในการเคลื่อนที่" }, a: ["balanced", "balanced forces"] },
+        { en: { q: "Forces that ALWAYS cause a change in motion are ___.", h: "This is the opposite of balanced forces." }, th: { q: "แรงที่ทำให้เกิดการเปลี่ยนแปลงในการเคลื่อนที่เสมอคือ ___", h: "เป็นสิ่งที่ตรงกันข้ามกับแรงสมดุล" }, a: ["unbalanced", "unbalanced forces"] },
+        { en: { q: "The force you create with your body, using muscles, is called ___ force.", h: "It's what you use to throw a ball." }, th: { q: "แรงที่คุณสร้างขึ้นด้วยร่างกายโดยใช้กล้ามเนื้อเรียกว่าแรง ___", h: "เป็นแรงที่คุณใช้ในการขว้างลูกบอล" }, a: ["muscular"] },
+        { en: { q: "Do balanced forces change an object's speed or direction?", h: "Answer with one word." }, th: { q: "แรงสมดุลเปลี่ยนความเร็วหรือทิศทางของวัตถุหรือไม่?", h: "ตอบด้วยคำเดียว" }, a: ["no"] }
+    ],
+    "section-c": [
+        // Table Questions
+        { en: { q: "According to the table, which surface has the highest friction force?", h: "Look for the largest number in the 'Friction Force' column." }, th: { q: "จากตาราง พื้นผิวใดมีแรงเสียดทานสูงสุด?", h: "มองหาตัวเลขที่มากที่สุดในคอลัมน์ 'แรงเสียดทาน'" }, a: ["carpet"] },
+        { en: { q: "On which surface did the toy car travel the farthest?", h: "Look for the largest number in the 'Distance Traveled' column." }, th: { q: "รถของเล่นเคลื่อนที่ได้ไกลที่สุดบนพื้นผิวใด?", h: "มองหาตัวเลขที่มากที่สุดในคอลัมน์ 'ระยะทางที่เคลื่อนที่ได้'" }, a: ["ice"] },
+        { en: { q: "What is the friction force on Wood?", h: "Find 'Wood' in the table and read the value in the second column." }, th: { q: "แรงเสียดทานบนพื้นไม้คือเท่าไหร่?", h: "หา 'ไม้' ในตารางแล้วอ่านค่าในคอลัมน์ที่สอง" }, a: ["3 newtons", "3"] },
+        { en: { q: "As the friction force increases, what happens to the distance the car travels?", h: "Look at the trend in the table. Does the distance go up or down?" }, th: { q: "เมื่อแรงเสียดทานเพิ่มขึ้น จะเกิดอะไรขึ้นกับระยะทางที่รถเคลื่อนที่ได้?", h: "ดูแนวโน้มในตาราง ระยะทางเพิ่มขึ้นหรือลดลง?" }, a: ["decreases", "it decreases"] },
+        { en: { q: "Which surface listed has the least friction?", h: "Look for the smallest number in the 'Friction Force' column." }, th: { q: "พื้นผิวใดในรายการมีแรงเสียดทานน้อยที่สุด?", h: "มองหาตัวเลขที่น้อยที่สุดในคอลัมน์ 'แรงเสียดทาน'" }, a: ["ice"] },
+        // Graph Questions
+        { en: { q: "According to the graph, what was the box's speed with a 10N push force?", h: "Find '10N' on the bottom axis and read the height of its bar." }, th: { q: "จากกราฟ ความเร็วของกล่องเป็นเท่าไหร่เมื่อใช้แรงผลัก 10N?", h: "หา '10N' ที่แกนล่างแล้วอ่านความสูงของแท่งกราฟ" }, a: ["20 cm/s", "20"] },
+        { en: { q: "Which push force resulted in the highest speed?", h: "Look for the tallest bar on the graph." }, th: { q: "แรงผลักใดที่ทำให้เกิดความเร็วสูงสุด?", h: "มองหาแท่งที่สูงที่สุดบนกราฟ" }, a: ["15n", "15"] },
+        { en: { q: "As the push force increases, what happens to the speed?", h: "Look at the bars from left to right. Are they getting taller or shorter?" }, th: { q: "เมื่อแรงผลักเพิ่มขึ้น จะเกิดอะไรขึ้นกับความเร็ว?", h: "มองดูแท่งกราฟจากซ้ายไปขวา มันสูงขึ้นหรือเตี้ยลง?" }, a: ["increases", "it increases"] },
+        { en: { q: "What speed resulted from the lowest push force shown on the graph?", h: "Find the shortest bar and read its value." }, th: { q: "ความเร็วที่เกิดจากแรงผลักต่ำสุดที่แสดงบนกราฟคือเท่าไหร่?", h: "หาแท่งที่สั้นที่สุดแล้วอ่านค่าของมัน" }, a: ["10 cm/s", "10"] },
+        { en: { q: "To achieve a speed of 30 cm/s, how much push force was needed?", h: "Find '30 cm/s' on the left axis and see which bar reaches that height." }, th: { q: "เพื่อให้ได้ความเร็ว 30 ซม./วินาที ต้องใช้แรงผลักเท่าไหร่?", h: "หา '30 cm/s' ที่แกนซ้ายแล้วดูว่าแท่งใดสูงถึงระดับนั้น" }, a: ["15n", "15"] }
+    ]
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+    let currentLang = 'en';
+    const sections = {
+        'section-a': document.getElementById('section-a'),
+        'section-b': document.getElementById('section-b'),
+        'section-c': document.getElementById('section-c')
+    };
+
+    const generateQuiz = () => {
+        Object.keys(sections).forEach(key => sections[key].innerHTML = ''); // Clear sections
+
+        // Section A
+        let questionCounter = 0;
+        quizData['section-a'].forEach(qData => {
+            questionCounter++;
+            let content = '';
+            const qText = qData[currentLang].q;
+            const qHint = qData[currentLang].h;
+
+            if (qData.type === 'mcq' || qData.type === 'tf') {
+                const options = (qData.type === 'tf') ? 
+                    (currentLang === 'en' ? ["True", "False"] : ["จริง", "เท็จ"]) 
+                    : qData[currentLang].o;
+                const optionsHTML = options.map((opt, i) => `
+                    <label class="block p-3 border rounded-lg hover:bg-gray-100 cursor-pointer">
+                        <input type="radio" name="qA${questionCounter}" value="${i}" class="mr-3">${opt}
+                    </label>
+                `).join('');
+                content = `<div class="space-y-2">${optionsHTML}</div>`;
+            } else if (qData.type === 'match') {
+                 const items = qData[currentLang].items;
+                 const choices = [...qData[currentLang].choices];
+                 const uniqueChoices = [...new Set(choices)];
+                 
+                 const matchHTML = items.map((item, i) => `
+                    <div class="flex items-center justify-between p-2">
+                        <span class="w-1/2">${item}</span>
+                        <select name="qA${questionCounter}" data-match-index="${i}" class="w-1/2 p-2 border rounded-md">
+                            <option value="">${currentLang === 'en' ? 'Select...' : 'เลือก...'}</option>
+                            ${uniqueChoices.map((choice, j) => `<option value="${choices.indexOf(choice)}">${choice}</option>`).join('')}
+                        </select>
+                    </div>
+                `).join('');
+                content = `<div class="space-y-2">${matchHTML}</div>`;
+            }
+
+            const questionHTML = `
+                <div class="question-card p-4 md:p-6" data-section="a" data-q-index="${questionCounter - 1}">
+                    <div class="flex justify-between items-start">
+                        <p class="font-bold text-lg mb-4">${questionCounter}. ${qText}</p>
+                        <div><span class="feedback-icon correct text-green-500">✔</span><span class="feedback-icon incorrect text-red-500">✖</span></div>
+                    </div>
+                    ${content}
+                    <div class="mt-4">
+                        <button class="btn btn-info btn-sm toggle-hint">${currentLang === 'en' ? 'Hint' : 'คำใบ้'}</button>
+                        <p class="hint p-3 mt-2 rounded-md text-gray-700">${qHint}</p>
+                    </div>
+                </div>`;
+            sections['section-a'].innerHTML += questionHTML;
+        });
+
+        // Section B
+        questionCounter = 0;
+        quizData['section-b'].forEach(qData => {
+            questionCounter++;
+            const questionHTML = `
+                <div class="question-card p-4 md:p-6" data-section="b" data-q-index="${questionCounter - 1}">
+                    <div class="flex justify-between items-start">
+                        <p class="font-bold text-lg mb-4">${questionCounter}. ${qData[currentLang].q}</p>
+                        <div><span class="feedback-icon correct text-green-500">✔</span><span class="feedback-icon incorrect text-red-500">✖</span></div>
+                    </div>
+                    <input type="text" class="w-full p-2 border rounded-md" placeholder="${currentLang === 'en' ? 'Your answer...' : 'คำตอบของคุณ...'}">
+                    <div class="mt-4">
+                        <button class="btn btn-info btn-sm toggle-hint">${currentLang === 'en' ? 'Hint' : 'คำใบ้'}</button>
+                        <p class="hint p-3 mt-2 rounded-md text-gray-700">${qData[currentLang].h}</p>
+                    </div>
+                </div>`;
+            sections['section-b'].innerHTML += questionHTML;
+        });
+
+        // Section C
+        const tableHeader = currentLang === 'en' ? `Data for Questions 1-5: Toy Car on Different Surfaces` : `ข้อมูลสำหรับคำถามที่ 1-5: รถของเล่นบนพื้นผิวที่แตกต่างกัน`;
+        const tableHTML = `
+            <table class="w-full text-left border-collapse mb-4">
+                <thead><tr>
+                    <th class="p-2 border">${currentLang === 'en' ? 'Surface' : 'พื้นผิว'}</th>
+                    <th class="p-2 border">${currentLang === 'en' ? 'Friction Force (Newtons)' : 'แรงเสียดทาน (นิวตัน)'}</th>
+                    <th class="p-2 border">${currentLang === 'en' ? 'Distance Traveled (cm)' : 'ระยะทางที่เคลื่อนที่ได้ (ซม.)'}</th>
+                </tr></thead>
+                <tbody>
+                    <tr><td class="p-2 border">${currentLang === 'en' ? 'Ice' : 'น้ำแข็ง'}</td><td class="p-2 border">1</td><td class="p-2 border">100</td></tr>
+                    <tr><td class="p-2 border">${currentLang === 'en' ? 'Wood' : 'ไม้'}</td><td class="p-2 border">3</td><td class="p-2 border">50</td></tr>
+                    <tr><td class="p-2 border">${currentLang === 'en' ? 'Carpet' : 'พรม'}</td><td class="p-2 border">5</td><td class="p-2 border">20</td></tr>
+                </tbody>
+            </table>`;
+        const graphHeader = currentLang === 'en' ? `Data for Questions 6-10: Pushing a Box` : `ข้อมูลสำหรับคำถามที่ 6-10: การผลักกล่อง`;
+
+        sections['section-c'].innerHTML = `
+            <div class="bg-white p-4 rounded-lg border"><h3 class="text-xl font-bold mb-2">${tableHeader}</h3>${tableHTML}</div>
+            <div class="bg-white p-4 rounded-lg border"><h3 class="text-xl font-bold mb-2">${graphHeader}</h3><canvas id="pushForceChart"></canvas></div>`;
+
+        questionCounter = 0;
+        quizData['section-c'].forEach(qData => {
+            questionCounter++;
+            const questionHTML = `
+                <div class="question-card p-4 md:p-6" data-section="c" data-q-index="${questionCounter - 1}">
+                    <div class="flex justify-between items-start">
+                        <p class="font-bold text-lg mb-4">${questionCounter}. ${qData[currentLang].q}</p>
+                        <div><span class="feedback-icon correct text-green-500">✔</span><span class="feedback-icon incorrect text-red-500">✖</span></div>
+                    </div>
+                    <input type="text" class="w-full p-2 border rounded-md" placeholder="${currentLang === 'en' ? 'Your answer...' : 'คำตอบของคุณ...'}">
+                    <div class="mt-4">
+                        <button class="btn btn-info btn-sm toggle-hint">${currentLang === 'en' ? 'Hint' : 'คำใบ้'}</button>
+                        <p class="hint p-3 mt-2 rounded-md text-gray-700">${qData[currentLang].h}</p>
+                    </div>
+                </div>`;
+            sections['section-c'].innerHTML += questionHTML;
+        });
+
+        renderChart();
+        attachEventListeners();
+    };
+
+    let chartInstance;
+    const renderChart = () => {
+        const ctx = document.getElementById('pushForceChart').getContext('2d');
+        if (chartInstance) { chartInstance.destroy(); }
+        chartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['5N', '10N', '15N'],
+                datasets: [{
+                    label: currentLang === 'en' ? 'Speed (cm/s)' : 'ความเร็ว (ซม./วินาที)',
+                    data: [10, 20, 30],
+                    backgroundColor: 'rgba(0, 123, 255, 0.6)',
+                    borderColor: 'rgba(0, 123, 255, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: { scales: {
+                y: { beginAtZero: true, title: { display: true, text: currentLang==='en'?'Speed (cm/s)':'ความเร็ว (ซม./วินาที)'} },
+                x: { title: { display: true, text: currentLang==='en'?'Push Force (Newtons)':'แรงผลัก (นิวตัน)'} }
+            } }
+        });
+    };
+    
+    const attachEventListeners = () => {
+        document.querySelectorAll('.toggle-hint').forEach(button => {
+            button.addEventListener('click', () => {
+                const hint = button.nextElementSibling;
+                hint.style.display = hint.style.display === 'block' ? 'none' : 'block';
+            });
+        });
+    };
+
+    document.getElementById('lang-toggle').addEventListener('click', () => {
+        currentLang = currentLang === 'en' ? 'th' : 'en';
+        document.documentElement.lang = currentLang;
+        document.body.classList.toggle('thai', currentLang === 'th');
+        document.getElementById('lang-toggle').textContent = currentLang === 'en' ? 'ไทย' : 'English';
+        document.querySelectorAll('[data-lang-en]').forEach(el => {
+            el.textContent = el.dataset[currentLang === 'en' ? 'langEn' : 'langTh'];
+        });
+        generateQuiz();
+    });
+
+    document.querySelectorAll('.nav-button').forEach(button => {
+        button.addEventListener('click', () => {
+            document.querySelectorAll('.nav-button').forEach(btn => btn.classList.remove('active'));
+            button.classList.add('active');
+            Object.values(sections).forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(button.dataset.section).classList.remove('hidden');
+        });
+    });
+    
+    document.getElementById('check-answers').addEventListener('click', () => {
+        const scores = { a: 0, b: 0, c: 0 };
+        const totals = { a: quizData['section-a'].length, b: quizData['section-b'].length, c: quizData['section-c'].length };
+
+        document.querySelectorAll('.question-card').forEach(card => {
+            const section = card.dataset.section;
+            const qIndex = parseInt(card.dataset.qIndex);
+            const qData = quizData[`section-${section}`][qIndex];
+            let isCorrect = false;
+
+            if (section === 'a') {
+                if (qData.type === 'mcq' || qData.type === 'tf') {
+                    const selected = card.querySelector('input:checked');
+                    if (selected) isCorrect = (parseInt(selected.value) === qData.a);
+                } else if (qData.type === 'match') {
+                    const selects = card.querySelectorAll('select');
+                    isCorrect = Array.from(selects).every((select, i) => {
+                        return parseInt(select.value) === qData.a[i];
+                    });
+                }
+            } else {
+                const input = card.querySelector('input').value.trim().toLowerCase();
+                if (input) isCorrect = qData.a.includes(input);
+            }
+
+            card.classList.remove('correct', 'incorrect');
+            card.classList.add(isCorrect ? 'correct' : 'incorrect');
+            if (isCorrect) scores[section]++;
+        });
+        
+        const scoreSummary = document.getElementById('score-summary');
+        const summaryText = currentLang === 'en' ? `
+            <p>Section A: ${scores.a} / ${totals.a}</p>
+            <p>Section B: ${scores.b} / ${totals.b}</p>
+            <p>Section C: ${scores.c} / ${totals.c}</p>
+            <p class="mt-4 text-2xl">Total Score: ${scores.a + scores.b + scores.c} / ${totals.a + totals.b + totals.c}</p>
+        ` : `
+            <p>ส่วน A: ${scores.a} / ${totals.a}</p>
+            <p>ส่วน B: ${scores.b} / ${totals.b}</p>
+            <p>ส่วน C: ${scores.c} / ${totals.c}</p>
+            <p class="mt-4 text-2xl">คะแนนรวม: ${scores.a + scores.b + scores.c} / ${totals.a + totals.b + totals.c}</p>
+        `;
+        scoreSummary.innerHTML = summaryText;
+        scoreSummary.style.display = 'block';
+        scoreSummary.scrollIntoView({ behavior: 'smooth' });
+    });
+
+    document.getElementById('reset-quiz').addEventListener('click', () => {
+        generateQuiz();
+        document.getElementById('score-summary').style.display = 'none';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    generateQuiz();
+});
+</script>
+
+</body>
+</html>
